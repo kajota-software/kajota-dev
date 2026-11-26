@@ -5,7 +5,7 @@ import MobileNav from "./MobileNav";
 
 export default function Header() {
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-white shadow-[0_1px_8px_rgb(22_32_46/0.05)]">
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-white shadow-[0_1px_8px_rgb(0_0_0/0.05)]">
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2"

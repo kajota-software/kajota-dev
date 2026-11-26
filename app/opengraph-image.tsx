@@ -16,21 +16,21 @@ export default function Image() {
           justifyContent: "space-between",
           background: "#FFFFFF",
           padding: "72px 80px",
-          borderTop: "16px solid #0E6B4A",
+          borderTop: "16px solid #111111",
         }}
       >
-        <div style={{ display: "flex", fontSize: 34, fontWeight: 700, color: "#0E6B4A" }}>
+        <div style={{ display: "flex", fontSize: 34, fontWeight: 700, color: "#111111" }}>
           Kajota Software
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div style={{ display: "flex", fontSize: 76, fontWeight: 700, color: "#16202E", lineHeight: 1.05 }}>
+          <div style={{ display: "flex", fontSize: 76, fontWeight: 700, color: "#111111", lineHeight: 1.05 }}>
             Deje de manejar su negocio a ciegas.
           </div>
-          <div style={{ display: "flex", fontSize: 32, color: "#5B6472", lineHeight: 1.35 }}>
+          <div style={{ display: "flex", fontSize: 32, color: "#5C5C5C", lineHeight: 1.35 }}>
             Unimos la información regada de su negocio en un solo sistema, para que sepa cómo le va cuando lo necesite.
           </div>
         </div>
-        <div style={{ display: "flex", fontSize: 26, color: "#5B6472" }}>
+        <div style={{ display: "flex", fontSize: 26, color: "#5C5C5C" }}>
           Equipo costarricense · Turrialba, Costa Rica
         </div>
       </div>

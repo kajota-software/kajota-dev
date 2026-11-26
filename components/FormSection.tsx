@@ -10,7 +10,7 @@ export default function FormSection() {
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionHeading id="diagnostico-title" title={formSection.title} subtitle={formSection.subtitle} />
           <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted">
-            Son cuatro pasos cortos. Al final le llevamos a WhatsApp con todo listo para enviar.
+            Son cuatro pasos cortos y al final puede revisar todo antes de enviar.
           </p>
         </div>
         <DiagnosticForm />

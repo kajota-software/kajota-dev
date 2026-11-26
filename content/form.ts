@@ -63,7 +63,11 @@ export const formSteps = [
   { title: "Cómo trabaja hoy" },
   { title: "Lo que quiere resolver" },
   { title: "Contacto" },
+  { title: "Revisar" },
 ] as const;
+
+/** Pasos con campos (el último paso es el resumen). */
+export const FIELD_STEPS = formSteps.length - 1;
 
 export const formLabels = {
   businessName: "Nombre del negocio",
@@ -97,7 +101,13 @@ export const formLabels = {
 export const formUi = {
   next: "Siguiente",
   back: "Atrás",
-  submit: "Enviar y abrir WhatsApp",
+  submit: "Enviar información",
+  sending: "Enviando…",
+  backToReview: "Guardar y volver al resumen",
+  edit: "Editar",
+  reviewIntro: "Revise que todo esté correcto. Si algo cambió, toque Editar.",
+  submitError:
+    "No pudimos enviar su información. Revise su conexión e intente de nuevo.",
   stepOf: (n: number, total: number) => `Paso ${n} de ${total}`,
   errorSummary: "Revise los campos marcados para continuar.",
   required: "Este campo es obligatorio.",
@@ -107,9 +117,8 @@ export const formUi = {
   wantToKnowShort: `Cuéntenos un poco más (mínimo ${MIN_WANT_TO_KNOW} caracteres).`,
   whatsappInvalid: "Escriba un número de Costa Rica de 8 dígitos.",
   consentRequired: "Necesitamos su permiso para contactarle.",
-  successTitle: "¡Listo!",
-  successText:
-    "Lo vamos a llevar a WhatsApp con su información para coordinar la visita.",
-  successFallback: "Si WhatsApp no se abrió, toque el botón:",
-  successButton: "Abrir WhatsApp",
+  successTitle: (name: string) => `¡Gracias, ${name}!`,
+  successText: "Recibimos su información.",
+  successContact: (phone: string) =>
+    `Nos pondremos en contacto con usted al ${phone} para coordinar la visita.`,
 } as const;

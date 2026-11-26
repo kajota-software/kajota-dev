@@ -8,7 +8,7 @@ export default function HeroMockup() {
       aria-label="Ejemplo del sistema: una consulta en lenguaje simple y su respuesta, con datos de ejemplo"
       className="mx-auto w-full max-w-lg rounded-2xl bg-alt p-4 sm:p-6"
     >
-      <div className="rounded-xl bg-white p-4 shadow-[0_1px_3px_rgb(22_32_46/0.08)] sm:p-5">
+      <div className="rounded-xl bg-white p-4 shadow-[0_1px_3px_rgb(0_0_0/0.08)] sm:p-5">
         <div className="flex items-center justify-between">
           <p className="text-xs font-medium text-muted">Resumen de hoy</p>
           <p className="text-xs font-semibold text-brand">{m.badge}</p>

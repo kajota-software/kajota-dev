@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, CircleAlert, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, Pencil, Send } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
+  FIELD_STEPS,
   MAX_PAINS,
   MIN_WANT_TO_KNOW,
   OTHER,
@@ -12,8 +13,8 @@ import {
   formUi as UI,
 } from "@/content/form";
 import {
-  buildWhatsAppUrl,
   emptyLead,
+  formatCrPhone,
   sendLead,
   trackLead,
   type LeadData,
@@ -24,19 +25,63 @@ import { Checkbox, ChoiceGroup, TextArea, TextField } from "./fields";
 type Errors = LeadErrors;
 
 const TOTAL = formSteps.length;
+const REVIEW = FIELD_STEPS;
 
-/** Abre WhatsApp en una pestaña nueva; si el navegador la bloquea, navega en la misma. */
-function openWhatsApp(url: string) {
-  const win = window.open(url, "_blank");
-  if (win) win.opener = null;
-  else window.location.href = url;
+/** Resumen de cada paso: pares etiqueta / valor que se muestran antes de enviar. */
+function summary(d: LeadData): { step: number; rows: [string, string][] }[] {
+  const type =
+    d.businessType === OTHER && d.businessTypeOther.trim()
+      ? `${OTHER}: ${d.businessTypeOther.trim()}`
+      : d.businessType;
+  return [
+    {
+      step: 0,
+      rows: [
+        [L.businessName, d.businessName.trim()],
+        [L.businessType, type],
+        [L.employees, d.employees],
+        [`${L.canton}, ${L.province}`, `${d.canton.trim()}, ${d.province.trim()}`],
+      ],
+    },
+    {
+      step: 1,
+      rows: [
+        [L.infoSources, d.infoSources.join(", ")],
+        [L.credits, d.credits],
+        [L.reportHours, d.reportHours],
+        [L.monthlySales, d.monthlySales],
+      ],
+    },
+    {
+      step: 2,
+      rows: [
+        [L.pains, d.pains.join(", ")],
+        [L.wantToKnow, d.wantToKnow.trim()],
+        [L.urgency, d.urgency],
+        [L.investment, d.investment],
+      ],
+    },
+    {
+      step: 3,
+      rows: [
+        [L.fullName, d.fullName.trim()],
+        [L.role, d.role],
+        [L.decisionMaker, d.decisionMaker],
+        [L.whatsapp, formatCrPhone(d.whatsapp)],
+      ],
+    },
+  ];
 }
 
 export default function DiagnosticForm() {
   const [step, setStep] = useState(0);
   const [data, setData] = useState<LeadData>(emptyLead);
   const [errors, setErrors] = useState<Errors>({});
-  const [sentUrl, setSentUrl] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
+  // true mientras se edita un paso al que se llegó desde el resumen.
+  const [fromReview, setFromReview] = useState(false);
   // Campo trampa contra bots (invisible para personas).
   const [honeypot, setHoneypot] = useState("");
 
@@ -58,7 +103,7 @@ export default function DiagnosticForm() {
       card.scrollIntoView({ block: "start" });
     }
     headingRef.current?.focus({ preventScroll: true });
-  }, [step, sentUrl]);
+  }, [step, sent]);
 
   const focusFirstError = (errs: Errors) => {
     const first = Object.keys(errs)[0];
@@ -74,8 +119,9 @@ export default function DiagnosticForm() {
     });
   };
 
-  const handleSubmit = (ev: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (ev: FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
+    if (submitting) return;
     const errs = validateStep(step, data);
     setErrors(errs);
     if (Object.keys(errs).length > 0) {
@@ -84,53 +130,68 @@ export default function DiagnosticForm() {
     }
     moved.current = true;
 
-    if (step < TOTAL - 1) {
-      setStep((s) => s + 1);
+    if (step < REVIEW) {
+      setStep(fromReview ? REVIEW : step + 1);
+      setFromReview(false);
       return;
     }
 
-    // Envío final
-    const url = buildWhatsAppUrl(data);
-    sendLead(data, honeypot);
+    // Envío final: solo se muestra el éxito si el servidor confirmó que guardó.
+    setSubmitting(true);
+    setSubmitError(false);
+    const ok = await sendLead(data, honeypot);
+    setSubmitting(false);
+    if (!ok) {
+      setSubmitError(true);
+      return;
+    }
     trackLead();
-    setSentUrl(url);
-    openWhatsApp(url);
+    setSent(true);
   };
 
   const back = () => {
     moved.current = true;
     setErrors({});
+    setSubmitError(false);
+    if (fromReview) {
+      setFromReview(false);
+      setStep(REVIEW);
+      return;
+    }
     setStep((s) => Math.max(0, s - 1));
+  };
+
+  const edit = (target: number) => {
+    moved.current = true;
+    setErrors({});
+    setSubmitError(false);
+    setFromReview(true);
+    setStep(target);
   };
 
   const errorCount = Object.values(errors).filter(Boolean).length;
   const progress = ((step + 1) / TOTAL) * 100;
 
-  if (sentUrl) {
+  if (sent) {
+    const firstName = data.fullName.trim().split(/\s+/)[0];
     return (
       <div
         ref={cardRef}
-        className="scroll-mt-24 rounded-2xl bg-mint p-8 sm:p-12"
+        className="scroll-mt-24 rounded-2xl border border-line bg-white p-8 shadow-soft sm:p-12"
         role="status"
       >
+        <CircleCheck aria-hidden className="size-10 text-ink" strokeWidth={1.5} />
         <h3
           ref={headingRef}
           tabIndex={-1}
-          className="font-display text-3xl font-bold text-ink focus:outline-none sm:text-4xl"
+          className="mt-6 font-display text-3xl font-bold text-ink focus:outline-none sm:text-4xl"
         >
-          {UI.successTitle}
+          {UI.successTitle(firstName)}
         </h3>
-        <p className="mt-3 max-w-md text-lg leading-relaxed text-muted">{UI.successText}</p>
-        <p className="mt-8 text-sm text-muted">{UI.successFallback}</p>
-        <a
-          href={sentUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-3 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-6 font-semibold text-white hover:bg-brand-hover"
-        >
-          <MessageCircle aria-hidden className="size-5" />
-          {UI.successButton}
-        </a>
+        <p className="mt-4 max-w-md text-lg leading-relaxed text-ink">{UI.successText}</p>
+        <p className="mt-2 max-w-md text-lg leading-relaxed text-muted">
+          {UI.successContact(formatCrPhone(data.whatsapp))}
+        </p>
       </div>
     );
   }
@@ -414,6 +475,46 @@ export default function DiagnosticForm() {
               />
             </>
           )}
+
+          {step === REVIEW && (
+            <div className="-mt-4">
+              <p className="text-muted">{UI.reviewIntro}</p>
+              <div className="mt-8 divide-y divide-line rounded-2xl border border-line">
+                {summary(data).map((group) => (
+                  <section key={group.step} className="p-5 sm:p-6" aria-labelledby={`review-${group.step}`}>
+                    <div className="flex items-center justify-between gap-4">
+                      <h4 id={`review-${group.step}`} className="font-display text-lg font-semibold text-ink">
+                        {formSteps[group.step].title}
+                      </h4>
+                      <button
+                        type="button"
+                        onClick={() => edit(group.step)}
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-ink underline-offset-4 transition-colors hover:bg-mint"
+                        aria-label={`${UI.edit}: ${formSteps[group.step].title}`}
+                      >
+                        <Pencil aria-hidden className="size-3.5" />
+                        {UI.edit}
+                      </button>
+                    </div>
+                    <dl className="mt-3 space-y-3">
+                      {group.rows.map(([label, value]) => (
+                        <div key={label} className="grid gap-0.5 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:gap-6">
+                          <dt className="text-sm text-muted">{label}</dt>
+                          <dd className="break-words text-[15px] font-medium text-ink">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                ))}
+              </div>
+              {submitError && (
+                <p role="alert" className="mt-6 flex items-center gap-2 text-sm font-medium text-danger">
+                  <CircleAlert aria-hidden className="size-4 shrink-0" />
+                  {UI.submitError}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="mt-12 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -431,13 +532,20 @@ export default function DiagnosticForm() {
           )}
           <button
             type="submit"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-7 font-semibold text-white transition-colors hover:bg-brand-hover"
+            disabled={submitting}
+            aria-busy={submitting}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-7 font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-wait disabled:opacity-70"
           >
-            {step < TOTAL - 1 ? UI.next : UI.submit}
-            {step < TOTAL - 1 ? (
-              <ArrowRight aria-hidden className="size-4" />
+            {step < REVIEW ? (
+              <>
+                {fromReview ? UI.backToReview : UI.next}
+                <ArrowRight aria-hidden className="size-4" />
+              </>
             ) : (
-              <MessageCircle aria-hidden className="size-4" />
+              <>
+                {submitting ? UI.sending : UI.submit}
+                <Send aria-hidden className="size-4" />
+              </>
             )}
           </button>
         </div>

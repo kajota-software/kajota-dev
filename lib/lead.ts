@@ -1,5 +1,3 @@
-import { OTHER } from "@/content/form";
-import { WHATSAPP_NUMBER } from "@/lib/config";
 
 export type LeadData = {
   // Paso 1
@@ -61,47 +59,10 @@ export function isValidCrPhone(value: string): boolean {
   return /^[245678]\d{7}$/.test(normalizeCrPhone(value));
 }
 
-function formatCrPhone(value: string): string {
+/** Formato para mostrar: "+506 8888 8888". */
+export function formatCrPhone(value: string): string {
   const d = normalizeCrPhone(value);
   return `+506 ${d.slice(0, 4)} ${d.slice(4)}`;
-}
-
-export function buildWhatsAppMessage(d: LeadData): string {
-  const type =
-    d.businessType === OTHER && d.businessTypeOther.trim()
-      ? `${OTHER}: ${d.businessTypeOther.trim()}`
-      : d.businessType;
-
-  const lines = [
-    "Hola Kajota, quiero claridad en mi negocio. Estos son mis datos:",
-    "",
-    `*Negocio:* ${d.businessName.trim()}`,
-    `*Tipo:* ${type}`,
-    `*Empleados:* ${d.employees}`,
-    `*Ubicación:* ${d.canton.trim()}, ${d.province.trim()}`,
-    "",
-    `*Hoy llevamos la información en:* ${d.infoSources.join(", ")}`,
-    `*Créditos a clientes:* ${d.credits}`,
-    `*Horas en reportes por semana:* ${d.reportHours}`,
-    `*Ventas mensuales:* ${d.monthlySales}`,
-    "",
-    `*Lo que más nos cuesta:* ${d.pains.join(", ")}`,
-    `*Lo que quiero saber:* ${d.wantToKnow.trim()}`,
-    `*Urgencia:* ${d.urgency}`,
-    `*Inversión razonable:* ${d.investment}`,
-    "",
-    `*Nombre:* ${d.fullName.trim()} (${d.role})`,
-    `*Decide:* ${d.decisionMaker}`,
-    `*WhatsApp:* ${formatCrPhone(d.whatsapp)}`,
-  ];
-
-  return lines.join("\n");
-}
-
-export function buildWhatsAppUrl(d: LeadData): string {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    buildWhatsAppMessage(d),
-  )}`;
 }
 
 type Fbq = (action: "track", event: string, params?: Record<string, unknown>) => void;
@@ -114,7 +75,7 @@ export function trackLead(): void {
 
 /**
  * Puntaje interno para priorizar prospectos. NUNCA se muestra al usuario;
- * queda listo para enviarlo junto con los datos cuando exista una API.
+ * se guarda junto con el prospecto en MongoDB.
  */
 export function scoreLead(d: LeadData): number {
   let score = 0;
@@ -133,19 +94,17 @@ export function scoreLead(d: LeadData): number {
 
 /**
  * Guarda el prospecto en MongoDB a través de app/api/lead/route.ts.
- * No se espera la respuesta: WhatsApp se abre de inmediato y, gracias a
- * keepalive, el envío termina aunque el navegador cambie de página.
- * Si falla, el prospecto igual llega por WhatsApp.
+ * Devuelve true solo si el servidor confirmó que quedó guardado.
  */
-export function sendLead(d: LeadData, honeypot = ""): void {
+export async function sendLead(d: LeadData, honeypot = ""): Promise<boolean> {
   try {
-    void fetch("/api/lead", {
+    const res = await fetch("/api/lead", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...d, website: honeypot, source: window.location.href }),
-      keepalive: true,
-    }).catch(() => {});
+    });
+    return res.ok;
   } catch {
-    // Nunca bloquear el paso a WhatsApp.
+    return false;
   }
 }

@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #16202e;
-  --color-muted: #5b6472;
-  --color-alt: #f8faf9;
-  --color-brand: #0e6b4a;
-  --color-brand-hover: #0a5238;
-  --color-mint: #eef7f2;
-  --color-line: #e1e4e8;
+  --color-ink: #111111;
+  --color-muted: #5c5c5c;
+  --color-alt: #fafafa;
+  --color-brand: #111111;
+  --color-brand-hover: #333333;
+  --color-mint: #f4f4f4;
+  --color-line: #e5e5e5;
   /* Línea de campos de formulario: contraste 3:1 sobre blanco (WCAG). */
-  --color-rule: #8a929e;
+  --color-rule: #8c8c8c;
   --color-danger: #b42318;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-soft: 0 1px 2px rgb(22 32 46 / 0.06), 0 6px 20px rgb(22 32 46 / 0.06);
-  --shadow-lift: 0 2px 6px rgb(22 32 46 / 0.06), 0 18px 44px rgb(22 32 46 / 0.11);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 20px rgb(0 0 0 / 0.06);
+  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.06), 0 18px 44px rgb(0 0 0 / 0.11);
 }
 
 html {

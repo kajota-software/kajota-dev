@@ -33,7 +33,7 @@ export default function MobileCta() {
 
   return (
     <div
-      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white px-4 shadow-[0_-4px_16px_rgb(22_32_46/0.08)] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-transform duration-300 md:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white px-4 shadow-[0_-4px_16px_rgb(0_0_0/0.08)] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-transform duration-300 md:hidden ${
         show ? "translate-y-0" : "pointer-events-none translate-y-full"
       }`}
       aria-hidden={!show}

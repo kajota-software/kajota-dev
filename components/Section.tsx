@@ -1,6 +1,6 @@
 type Props = {
   id?: string;
-  /** Fondo alterno muy sutil (#F8FAF9) para separar secciones. */
+  /** Fondo alterno muy sutil (#FAFAFA) para separar secciones. */
   alt?: boolean;
   className?: string;
   children: React.ReactNode;

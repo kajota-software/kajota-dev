@@ -56,7 +56,7 @@ export default function Projects() {
                 rel="noopener noreferrer"
                 tabIndex={-1}
                 aria-hidden
-                className={`block overflow-hidden rounded-xl bg-white shadow-[0_2px_6px_rgb(22_32_46/0.06),0_24px_48px_rgb(22_32_46/0.10)] transition-transform duration-300 hover:-translate-y-1 ${
+                className={`block overflow-hidden rounded-xl bg-white shadow-[0_2px_6px_rgb(0_0_0/0.06),0_24px_48px_rgb(0_0_0/0.10)] transition-transform duration-300 hover:-translate-y-1 ${
                   i % 2 === 1 ? "lg:order-1" : ""
                 }`}
               >
