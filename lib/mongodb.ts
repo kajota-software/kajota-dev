@@ -7,9 +7,12 @@ import { MongoClient, type Db } from "mongodb";
  *   MONGODB_URI         cadena de conexión de Atlas (obligatoria)
  *   MONGODB_DB          base de datos (por defecto "kajota-dev")
  *   MONGODB_COLLECTION  colección de prospectos (por defecto "leads")
+ *   MONGODB_PARTNERS_COLLECTION  colección de partners (por defecto "partners")
  */
 export const DB_NAME = process.env.MONGODB_DB || "kajota-dev";
 export const LEADS_COLLECTION = process.env.MONGODB_COLLECTION || "leads";
+/** Colección de partners del programa de referidos. */
+export const PARTNERS_COLLECTION = process.env.MONGODB_PARTNERS_COLLECTION || "partners";
 
 // Se guarda en globalThis para no abrir una conexión nueva en cada recarga
 // de desarrollo ni en cada solicitud (el plan gratuito limita conexiones).

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import MetaPixel from "@/components/MetaPixel";
+import RefCapture from "@/components/RefCapture";
 import { SITE_NAME, SITE_URL } from "@/lib/config";
 import "./globals.css";
 
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh bg-white font-sans text-ink">
         {children}
         <MetaPixel />
+        <RefCapture />
       </body>
     </html>
   );

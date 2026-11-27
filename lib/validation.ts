@@ -62,6 +62,7 @@ const MAX_LEN: Partial<Record<keyof LeadData, number>> = {
   wantToKnow: 600,
   fullName: 100,
   whatsapp: 16,
+  referredBy: 100,
 };
 
 /** Campos de opción única y la lista de valores permitidos. */

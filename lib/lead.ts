@@ -22,8 +22,14 @@ export type LeadData = {
   role: string;
   decisionMaker: string;
   whatsapp: string;
+  /** Opcional: "¿Alguien le recomendó Kajota?" */
+  referredBy: string;
   consent: boolean;
 };
+
+/** Estados de un prospecto en MongoDB. El primero es el valor por defecto. */
+export const LEAD_STATUSES = ["nuevo", "diagnostico", "cerrado", "pagado"] as const;
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
 export const emptyLead: LeadData = {
   businessName: "",
@@ -44,6 +50,7 @@ export const emptyLead: LeadData = {
   role: "",
   decisionMaker: "",
   whatsapp: "",
+  referredBy: "",
   consent: false,
 };
 
@@ -96,12 +103,16 @@ export function scoreLead(d: LeadData): number {
  * Guarda el prospecto en MongoDB a través de app/api/lead/route.ts.
  * Devuelve true solo si el servidor confirmó que quedó guardado.
  */
-export async function sendLead(d: LeadData, honeypot = ""): Promise<boolean> {
+export async function sendLead(
+  d: LeadData,
+  honeypot = "",
+  ref: string | null = null,
+): Promise<boolean> {
   try {
     const res = await fetch("/api/lead", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...d, website: honeypot, source: window.location.href }),
+      body: JSON.stringify({ ...d, ref, website: honeypot, source: window.location.href }),
     });
     return res.ok;
   } catch {

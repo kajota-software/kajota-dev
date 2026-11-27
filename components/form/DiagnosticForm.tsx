@@ -19,6 +19,7 @@ import {
   trackLead,
   type LeadData,
 } from "@/lib/lead";
+import { getStoredRef } from "@/lib/referral";
 import { validateStep, type LeadErrors } from "@/lib/validation";
 import { Checkbox, ChoiceGroup, TextArea, TextField } from "./fields";
 
@@ -68,6 +69,9 @@ function summary(d: LeadData): { step: number; rows: [string, string][] }[] {
         [L.role, d.role],
         [L.decisionMaker, d.decisionMaker],
         [L.whatsapp, formatCrPhone(d.whatsapp)],
+        ...(d.referredBy.trim()
+          ? ([[L.referredBy, d.referredBy.trim()]] as [string, string][])
+          : []),
       ],
     },
   ];
@@ -139,7 +143,7 @@ export default function DiagnosticForm() {
     // Envío final: solo se muestra el éxito si el servidor confirmó que guardó.
     setSubmitting(true);
     setSubmitError(false);
-    const ok = await sendLead(data, honeypot);
+    const ok = await sendLead(data, honeypot, getStoredRef());
     setSubmitting(false);
     if (!ok) {
       setSubmitError(true);
@@ -465,6 +469,16 @@ export default function DiagnosticForm() {
                 onChange={(v) => set("whatsapp", v)}
                 error={errors.whatsapp}
                 required
+              />
+              <TextField
+                name="referredBy"
+                label={L.referredBy}
+                hint={L.referredByHint}
+                autoComplete="off"
+                maxLength={100}
+                value={data.referredBy}
+                onChange={(v) => set("referredBy", v)}
+                error={errors.referredBy}
               />
               <Checkbox
                 name="consent"

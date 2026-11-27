@@ -5,8 +5,18 @@ import { useEffect, useState } from "react";
 import { nav } from "@/content/landing";
 import { CTA_TEXT, FORM_HREF } from "@/lib/config";
 
+type NavItem = { label: string; href: string };
+
 /** Menú de anclas para móvil y tableta. */
-export default function MobileNav() {
+export default function MobileNav({
+  items = nav,
+  ctaText = CTA_TEXT,
+  ctaHref = FORM_HREF,
+}: {
+  items?: NavItem[];
+  ctaText?: string;
+  ctaHref?: string;
+} = {}) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -30,10 +40,10 @@ export default function MobileNav() {
       </button>
       {/* En tableta se muestra también el CTA junto al menú. */}
       <a
-        href={FORM_HREF}
+        href={ctaHref}
         className="order-first hidden min-h-11 items-center rounded-xl bg-brand px-4 text-[15px] font-semibold text-white hover:bg-brand-hover sm:inline-flex"
       >
-        {CTA_TEXT}
+        {ctaText}
       </a>
       {open && (
         <div
@@ -42,7 +52,7 @@ export default function MobileNav() {
         >
           <nav aria-label="Menú móvil">
             <ul className="flex flex-col">
-              {nav.map((item) => (
+              {items.map((item) => (
                 <li key={item.href}>
                   <a
                     href={item.href}
@@ -56,11 +66,11 @@ export default function MobileNav() {
             </ul>
           </nav>
           <a
-            href={FORM_HREF}
+            href={ctaHref}
             onClick={() => setOpen(false)}
             className="mt-4 flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 font-semibold text-white hover:bg-brand-hover"
           >
-            {CTA_TEXT}
+            {ctaText}
           </a>
         </div>
       )}

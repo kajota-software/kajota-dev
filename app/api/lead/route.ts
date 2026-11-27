@@ -1,5 +1,6 @@
-import { getDb, LEADS_COLLECTION } from "@/lib/mongodb";
-import { scoreLead } from "@/lib/lead";
+import { getDb, LEADS_COLLECTION, PARTNERS_COLLECTION } from "@/lib/mongodb";
+import { LEAD_STATUSES, scoreLead } from "@/lib/lead";
+import { isValidRefCode } from "@/lib/partner";
 import { parseLead } from "@/lib/validation";
 
 /** Nombre del campo trampa: invisible para personas, los bots lo llenan. */
@@ -38,10 +39,17 @@ export async function POST(request: Request) {
 
   try {
     const db = await getDb();
+    // Solo se guarda el ref si corresponde a un partner registrado.
+    const ref =
+      isValidRefCode(body.ref) &&
+      (await db.collection(PARTNERS_COLLECTION).findOne({ code: body.ref }, { projection: { _id: 1 } }))
+        ? body.ref
+        : null;
     await db.collection(LEADS_COLLECTION).insertOne({
       ...lead,
+      ref,
       score: scoreLead(lead),
-      status: "nuevo",
+      status: LEAD_STATUSES[0],
       source: typeof body.source === "string" ? body.source.slice(0, 300) : "",
       userAgent: request.headers.get("user-agent")?.slice(0, 300) ?? "",
       createdAt: new Date(),

@@ -8,7 +8,25 @@ const HERO_VIDEO = `${VIDEO_BASE}/${VIDEO_ID}.mp4`;
 /** Primer cuadro del video, generado por Cloudinary (se ve mientras carga). */
 const HERO_POSTER = `${VIDEO_BASE}/so_0,w_1600,q_auto,f_auto/${VIDEO_ID}.jpg`;
 
-export default function Hero() {
+type HeroProps = {
+  title?: string;
+  subtitle?: string;
+  /** Por defecto, CTA_TEXT hacia el formulario de diagnóstico. */
+  ctaText?: string;
+  ctaHref?: string;
+  secondaryCta?: { label: string; href: string };
+  trust?: string;
+};
+
+/** Sin props es el hero de la landing; /partners le pasa sus propios textos. */
+export default function Hero({
+  title = hero.title,
+  subtitle = hero.subtitle,
+  ctaText,
+  ctaHref,
+  secondaryCta = hero.secondaryCta,
+  trust = hero.trust,
+}: HeroProps = {}) {
   return (
     <section
       id="inicio"
@@ -40,22 +58,28 @@ export default function Hero() {
             id="hero-title"
             className="font-display text-[2.6rem] leading-[1.04] font-bold tracking-tight text-balance text-ink sm:text-6xl lg:text-[4.25rem]"
           >
-            {hero.title}
+            {title}
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-muted sm:text-xl">
-            {hero.subtitle}
+            {subtitle}
           </p>
           <div className="mt-9 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-center sm:gap-6">
-            <CtaButton size="lg" />
+            {ctaText ? (
+              <CtaButton size="lg" href={ctaHref}>
+                {ctaText}
+              </CtaButton>
+            ) : (
+              <CtaButton size="lg" />
+            )}
             <a
-              href={hero.secondaryCta.href}
+              href={secondaryCta.href}
               className="inline-flex min-h-12 items-center justify-center gap-2 font-semibold text-ink underline decoration-line decoration-2 underline-offset-[6px] transition-colors hover:decoration-brand"
             >
-              {hero.secondaryCta.label}
+              {secondaryCta.label}
               <ArrowDown aria-hidden className="size-4" />
             </a>
           </div>
-          <p className="mt-8 text-[15px] text-muted">{hero.trust}</p>
+          <p className="mt-8 text-[15px] text-muted">{trust}</p>
         </div>
       </div>
     </section>

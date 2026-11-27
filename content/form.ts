@@ -95,6 +95,8 @@ export const formLabels = {
   decisionMaker: "¿Quién toma la decisión?",
   whatsapp: "WhatsApp",
   whatsappHint: "8 dígitos, por ejemplo 8888 8888.",
+  referredBy: "¿Alguien le recomendó Kajota?",
+  referredByHint: "Opcional. Escriba el nombre de la persona.",
   consent: "Acepto que Kajota Software me contacte para coordinar una visita.",
 } as const;
 

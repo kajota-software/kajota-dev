@@ -23,8 +23,8 @@ type TextFieldProps = {
   error?: string;
   hint?: string;
   required?: boolean;
-  type?: "text" | "tel";
-  inputMode?: "text" | "tel" | "numeric";
+  type?: "text" | "tel" | "email";
+  inputMode?: "text" | "tel" | "numeric" | "email";
   autoComplete?: string;
   placeholder?: string;
   maxLength?: number;
