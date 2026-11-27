@@ -164,8 +164,26 @@ export const areas = {
   ] as { title: string; question: string; note?: string }[],
 };
 
+/** Franjas de video en parallax (ver components/ParallaxBand.tsx). */
+export const parallax = {
+  afterProblem: {
+    video: "https://res.cloudinary.com/dv1klrgdi/video/upload/v1795740730/kajota-parallax-1_pdsx2m.mp4",
+    poster: "https://res.cloudinary.com/dv1klrgdi/image/upload/v1795740730/kajota-parallax-1-poster_al0thx.jpg",
+    text: "Cada día sin números claros es una decisión tomada a ciegas.",
+  },
+  beforeForm: {
+    video: "https://res.cloudinary.com/dv1klrgdi/video/upload/v1795740730/kajota-parallax-2_mt7qcn.mp4",
+    poster: "https://res.cloudinary.com/dv1klrgdi/image/upload/v1795740730/kajota-parallax-2-poster_jilqo2.jpg",
+    text: "La claridad de su negocio empieza con una conversación.",
+  },
+};
+
 export const transformation = {
   title: "De manejar a ciegas a decidir con claridad",
+  image: {
+    src: "https://res.cloudinary.com/dv1klrgdi/image/upload/v1795740730/kajota-ejecutivo-vertical_eko2p2.jpg",
+    alt: "Empresario sonriente hablando por teléfono en su escritorio, con sus notas al lado.",
+  },
   before: {
     title: "Antes",
     items: [
